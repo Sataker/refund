@@ -11,6 +11,12 @@ com a conta aberta e o artigo da lei citado em cada centavo.
 
 Hack Brasil 2026 · Trilha **Pagamentos & finanças**
 
+<br/>
+
+<img src=".github/readme/painel.png" alt="Painel do Refund com a persona Marina: R$ 62.318,92 a menos em imposto nos próximos 12 meses, dividido entre separar a exportação no PGDAS-D e ajustar o pró-labore" width="900"/>
+
+<sub>Painel da demonstração com a persona sintética Marina Dev Ltda.</sub>
+
 </div>
 
 ---
@@ -33,7 +39,7 @@ Um **motor determinístico** faz todas as contas, em centavos inteiros, e devolv
 
 ## Para os jurados: como avaliar em 5 minutos
 
-Não é preciso instalar nada. Tudo abaixo funciona no navegador, em `https://userefund.com.br`.
+Não é preciso instalar nada. Tudo abaixo funciona no navegador, em `https://userefund.com.br`. O estado de cada integração (banco, Open Finance, login, pagamento) aparece ao vivo em [/api/health](https://userefund.com.br/api/health).
 
 ### 1. A demonstração guiada (2 min, sem cadastro)
 
@@ -84,6 +90,20 @@ O dono da empresa não tem como saber o que se aplica a ele. O contador tem deze
 
 ---
 
+## Impacto
+
+**Para o dono da empresa: dinheiro de volta no caixa, dentro da lei.** Na persona da demonstração, o custo de impostos dos próximos 12 meses (empresa e sócio somados) cai de **R$ 109.239,72 para R$ 46.920,80**, 57% a menos, com duas mudanças que o contador aplica na declaração do Simples (PGDAS-D) e na folha. Além disso, o Refund estima entre R$ 39.787,68 e R$ 198.938,40 pagos a mais nos últimos 5 anos, que podem ser recuperados. Esse valor fica fora do total porque depende de documentos.
+
+**Para o contador: de digitador a consultor.** O achado já chega com a conta, a lei e os documentos que comprovam. O contador não precisa garimpar extrato; revisa, comenta e aprova. Isso transforma planejamento tributário, antes viável só para clientes grandes, em algo que cabe na rotina de qualquer escritório.
+
+**Para o sistema financeiro: Open Finance a favor do cidadão.** O Open Finance foi criado para que a pessoa use os próprios dados em seu benefício. O Refund usa esse acesso, só de leitura e com consentimento, para algo que hoje quase ninguém faz por um pequeno empresário: conferir se ele está pagando o imposto certo.
+
+**Por que agora.** Desde janeiro de 2026 a retenção sobre dividendos (Lei 15.270/2025) mudou a conta entre pró-labore e lucros. Em 2027 começa a CBS, com a reforma tributária. Quem não tem tributarista vai atravessar essa mudança sem saber quanto está deixando na mesa.
+
+**Acessível.** A estimativa pelo CNPJ é gratuita e não pede cadastro. Os planos pagos começam em R$ 24,90 por mês.
+
+---
+
 ## Como funciona
 
 ```
@@ -97,6 +117,29 @@ Open Finance (PJ + PF) ──► extratos ─┘     │
 2. **Conecte as contas da empresa e do sócio.** Open Finance, só leitura. Pró-labore e dividendos ligam as duas contas: sem a pessoa física, a conta fica pela metade.
 3. **Veja o valor com a lei.** Cada achado vem com a conta passo a passo, o artigo citado e o grau de certeza: _Confirmado_ (dado do extrato e regra objetiva), _Estimado_ (usa uma premissa que alguém precisa confirmar) ou _Depende de norma_ (tese legal, regulamentação pendente ou decisão do STF).
 4. **O contador aprova.** O relatório vai por link para o contador, que revisa, comenta e aprova antes de qualquer mudança.
+
+### Por dentro de um achado
+
+Cada economia tem uma página própria com o que fazer, quando o efeito começa, a conta completa e o texto da lei.
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/readme/achado.png" alt="Achado 'Separar a receita de exportação no PGDAS-D': R$ 34.002,40 nos próximos 12 meses, com a explicação em linguagem simples"/></td>
+    <td width="50%"><img src=".github/readme/calculo.png" alt="A conta aberta: para cada mês, o DAS pago comparado com o esperado em cada hipótese de anexo e de exportação separada"/></td>
+  </tr>
+  <tr>
+    <td><sub><b>O achado.</b> Valor, o que fazer e a partir de quando, em português claro.</sub></td>
+    <td><sub><b>A conta aberta.</b> Mês a mês, o DAS pago contra o esperado em cada hipótese. Nenhum número sai de um modelo de linguagem.</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/readme/lei.png" alt="O texto da LC 123/2006, art. 18, § 4º-A, capturado da fonte oficial, com o link e a data de conferência"/></td>
+    <td><img src=".github/readme/simulador.png" alt="Simulador de pró-labore: um controle de folga acima de 28% e o gráfico do custo anual por pró-labore, recalculado no navegador pelo mesmo motor"/></td>
+  </tr>
+  <tr>
+    <td><sub><b>A lei.</b> O dispositivo citado, capturado da fonte oficial, com link e data de conferência.</sub></td>
+    <td><sub><b>O simulador.</b> O mesmo motor roda no navegador: mexa no pró-labore e veja o imposto mudar.</sub></td>
+  </tr>
+</table>
 
 ### As regras do motor
 

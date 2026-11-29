@@ -11,6 +11,12 @@ with the calculation shown and the law article cited for every cent.
 
 Hack Brasil 2026 · **Payments & finance** track · The product's interface is in Portuguese.
 
+<br/>
+
+<img src=".github/readme/painel.png" alt="Refund dashboard for the Marina persona: R$ 62,318.92 less tax over the next 12 months, split between segregating exports in the PGDAS-D and adjusting the pró-labore" width="900"/>
+
+<sub>Demo dashboard with the synthetic persona Marina Dev Ltda.</sub>
+
 </div>
 
 ---
@@ -33,7 +39,7 @@ A **deterministic engine** does every calculation, in integer cents, and returns
 
 ## For the judges: how to evaluate in 5 minutes
 
-Nothing to install. Everything below works in the browser at `https://userefund.com.br`.
+Nothing to install. Everything below works in the browser at `https://userefund.com.br`. The state of each integration (database, Open Finance, sign-in, payment) shows live at [/api/health](https://userefund.com.br/api/health).
 
 ### 1. The guided demo (2 min, no sign-up)
 
@@ -84,6 +90,20 @@ The owner cannot know what applies to them. The accountant has dozens of clients
 
 ---
 
+## Impact
+
+**For the business owner: money back in the till, lawfully.** For the demo persona, the tax cost of the next 12 months (company and owner combined) drops from **R$ 109,239.72 to R$ 46,920.80**, 57% less, through two changes the accountant applies in the Simples return (PGDAS-D) and the payroll. On top of that, Refund estimates between R$ 39,787.68 and R$ 198,938.40 overpaid in the last 5 years that can be recovered. That amount stays out of the total because it depends on documents.
+
+**For the accountant: from data entry to advisory.** The finding arrives with the math, the law and the documents that prove it. The accountant does not dig through statements; they review, comment and approve. Tax planning, once viable only for large clients, fits into any firm's routine.
+
+**For the financial system: Open Finance on the citizen's side.** Open Finance exists so people can use their own data to their benefit. Refund uses that read-only, consented access for something almost nobody does for a small business owner today: checking whether they pay the right tax.
+
+**Why now.** Since January 2026 the dividend withholding (Lei 15.270/2025) changed the trade-off between _pró-labore_ and profits. In 2027 the CBS starts with the tax reform. Those without a tax specialist will go through this change without knowing how much they leave on the table.
+
+**Accessible.** The estimate from the CNPJ is free and needs no sign-up. Paid plans start at R$ 24.90 per month.
+
+---
+
 ## How it works
 
 ```
@@ -97,6 +117,29 @@ Open Finance (PJ + PF) ──► statements┘     │
 2. **Connect the company and owner accounts.** Open Finance, read-only. _Pró-labore_ and dividends link the two accounts: without the individual's account, the picture is half done.
 3. **See the amount with the law.** Each finding comes with step-by-step math, the cited article and a certainty level: _Confirmado_ (statement data and an objective rule), _Estimado_ (relies on an assumption someone must confirm) or _Depende de norma_ (legal thesis, pending regulation or Supreme Court decision).
 4. **The accountant approves.** The report goes to the accountant by link, who reviews, comments and approves before anything changes.
+
+### Inside a finding
+
+Each saving has its own page with what to do, when the effect starts, the full calculation and the text of the law.
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/readme/achado.png" alt="Finding 'Separar a receita de exportação no PGDAS-D': R$ 34,002.40 over the next 12 months, with a plain-language explanation"/></td>
+    <td width="50%"><img src=".github/readme/calculo.png" alt="The open calculation: for each month, the DAS paid compared with the expected DAS under each annex and export-segregation hypothesis"/></td>
+  </tr>
+  <tr>
+    <td><sub><b>The finding.</b> Amount, what to do and from when, in plain language.</sub></td>
+    <td><sub><b>The open calculation.</b> Month by month, the DAS paid against the expected one under each hypothesis. No number comes from a language model.</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/readme/lei.png" alt="The text of LC 123/2006, art. 18, § 4º-A, captured from the official source, with link and check date"/></td>
+    <td><img src=".github/readme/simulador.png" alt="Pró-labore simulator: a margin slider above 28% and the chart of yearly cost by pró-labore, recalculated in the browser by the same engine"/></td>
+  </tr>
+  <tr>
+    <td><sub><b>The law.</b> The cited provision, captured from the official source, with link and check date.</sub></td>
+    <td><sub><b>The simulator.</b> The same engine runs in the browser: move the <i>pró-labore</i> and watch the tax change.</sub></td>
+  </tr>
+</table>
 
 ### The engine's rules
 
