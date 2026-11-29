@@ -238,6 +238,10 @@ test.describe('demo screens 5–8 @demo', () => {
       await expect(page.getByTestId('optimizer-curve')).toHaveAttribute('data-x1', '282500');
       await expect(page.getByTestId('sim/late')).toHaveCount(0);
 
+      // The steps are warmed by a worker after mount (ARCHITECTURE §11.1); time a move once that is done (or once the
+      // page says there is no worker, so the on-the-spot path is the one timed). Racing the warm-up on a slow CI runner
+      // measured the engine competing with its own worker for the CPU, not the interaction.
+      await expect(slider).toHaveAttribute('data-warm', /^(ready|off)$/, { timeout: 30_000 });
       // Timed inside the page: from the input event to the new number on screen.
       const elapsed = await page.evaluate(
         () =>
