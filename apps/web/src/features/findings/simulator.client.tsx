@@ -1,11 +1,19 @@
 'use client';
 
-import { type EngineResult, type Facts, recalculate } from '@refund/engine';
-import { useId, useState } from 'react';
+import type { Facts } from '@refund/engine';
+import { useEffect, useId, useRef, useState } from 'react';
 import { formatBRL } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { MARGIN_STEPS, type ProLaborePoint, proLaborePoint } from './model';
+import { MARGIN_STEPS, type ProLaborePoint } from './model';
 import { type CurvePoint, OptimizerCurve } from './optimizer-curve';
+import {
+  marginAt,
+  type SimulatedPoint,
+  simulateMargin,
+  type WarmReply,
+  type WarmRequest,
+  warmOrder,
+} from './simulator-run';
 import {
   formatMarginPp,
   lateStartText,
@@ -34,21 +42,24 @@ interface SimulatorProps {
   steps: MarginStepValue[];
 }
 
-interface Point {
-  point: ProLaborePoint;
-  curve: CurvePoint[];
+type Point = SimulatedPoint;
+
+interface PointCache {
+  facts: Facts;
+  points: Map<number, Point | null>;
 }
 
-function run(facts: Facts, margin: string): Point | null {
-  const r = recalculate(facts, {
-    ...facts.assumptions,
-    fatorRMargin: { value: margin, origin: 'user', editable: true, source: 'slider' },
-  });
-  if (!r.ok) return null;
-  const point = proLaborePoint(r.value as EngineResult);
-  // D48: the display curve (display-only points below the minimum wage) when the engine gives one.
-  const curve = r.value.optimizerDisplayCurve ?? r.value.optimizerCurve ?? [];
-  return point ? { point, curve } : null;
+/** The engine's answer at step `i`, run at most once per step for the same Facts. */
+function cachedPoint(
+  ref: { current: PointCache | null },
+  facts: Facts,
+  i: number,
+  fallbackMargin: string,
+): Point | null {
+  if (ref.current?.facts !== facts) ref.current = { facts, points: new Map() };
+  const points = ref.current.points;
+  if (!points.has(i)) points.set(i, simulateMargin(facts, marginAt(i, fallbackMargin)));
+  return points.get(i) ?? null;
 }
 
 export default function Simulator({
@@ -66,13 +77,44 @@ export default function Simulator({
   const [index, setIndex] = useState(defaultIndex);
   const [state, setState] = useState<Point | null>({ point: base, curve: baseCurve });
   const margin = MARGIN_STEPS[index] ?? defaultMargin;
+  // TESTS D8 (< 200 ms from input to number): `recalculate()` is the whole cost of a move, and the same margin always
+  // gives the same answer for these Facts, so each step runs the engine once. A worker warms every step off the main
+  // thread after mount (ARCHITECTURE §11.1), so a move usually only renders; a step not back yet runs here on the spot.
+  const cache = useRef<PointCache | null>(null);
+  useEffect(() => {
+    if (defaultIndex < 0 || typeof Worker === 'undefined') return;
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('./simulator.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return;
+    }
+    worker.addEventListener('message', (event: MessageEvent<WarmReply>) => {
+      if (cache.current?.facts !== facts) cache.current = { facts, points: new Map() };
+      if (!cache.current.points.has(event.data.index)) {
+        cache.current.points.set(event.data.index, event.data.result);
+      }
+    });
+    // A worker that fails only loses the warm-up: every move still runs the engine here.
+    worker.addEventListener('error', (event) => {
+      event.preventDefault();
+      worker.terminate();
+    });
+    const request: WarmRequest = {
+      facts,
+      indexes: warmOrder(defaultIndex, MARGIN_STEPS.length),
+      fallback: defaultMargin,
+    };
+    worker.postMessage(request);
+    return () => worker.terminate();
+  }, [facts, defaultIndex, defaultMargin]);
   const move = (next: number) => {
     setIndex(next);
     if (next === defaultIndex) {
       setState({ point: base, curve: baseCurve });
       return;
     }
-    setState(run(facts, MARGIN_STEPS[next] ?? defaultMargin));
+    setState(cachedPoint(cache, facts, next, defaultMargin));
   };
   const point = state?.point ?? null;
   if (defaultIndex < 0) return null;
