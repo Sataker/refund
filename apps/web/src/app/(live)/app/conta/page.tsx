@@ -45,6 +45,11 @@ export default async function AccountPage() {
     .from(schema.analyses)
     .where(eq(schema.analyses.userId, userId));
   const { plan } = await activePlanWith(db, userId);
+  const [user] = await db
+    .select({ anonymous: schema.users.anonymous })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId));
+  const signedIn = user ? !user.anonymous : false;
   const accounts = [
     { holder: 'PJ', label: 'Conta da empresa', conn: progress.pj },
     { holder: 'PF', label: 'Sua conta pessoal', conn: progress.pf },
@@ -71,7 +76,10 @@ export default async function AccountPage() {
         <div className="flex flex-col gap-2">
           <h1 className="type-h1 text-foreground">Conta e privacidade</h1>
           <p className="text-base text-muted-foreground">
-            Você usa o Refund sem cadastro: um cookie desta navegação identifica sua sessão. Plano:{' '}
+            {signedIn
+              ? 'Você entrou com sua conta: o plano e as análises ficam guardados nela.'
+              : 'Você usa o Refund sem cadastro: um cookie desta navegação identifica sua sessão.'}{' '}
+            Plano:{' '}
             <span data-testid="account-plan" data-plan={plan}>
               {PLAN_LABEL[plan] ?? plan}
             </span>{' '}
@@ -81,6 +89,18 @@ export default async function AccountPage() {
             </Link>
             ).
           </p>
+          {signedIn ? (
+            // D58: POST-only, same-site sign-out (app/auth/sair/route.ts).
+            <form method="post" action="/auth/sair">
+              <button
+                type="submit"
+                data-testid="sign-out"
+                className="type-small rounded-md border border-border px-3 py-1.5 font-medium text-foreground hover:bg-surface"
+              >
+                Sair da conta
+              </button>
+            </form>
+          ) : null}
         </div>
 
         <section aria-labelledby="dados-titulo" className="flex flex-col gap-3">
