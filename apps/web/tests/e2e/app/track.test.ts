@@ -140,6 +140,8 @@ test.describe('first-access track @app', () => {
 
   test('the shell stays locked: a future step leads back to the current one', async ({ page }) => {
     await lookUp(page, HERO_CNPJ);
+    // wait for the lookup's server action to land before jumping ahead, or the goto races it
+    await expect(page).toHaveURL(/\/confirmar-empresa$/);
     await page.goto('/app/comecar/conta-pj');
     await expect(page).toHaveURL(/\/confirmar-empresa$/);
     await page.goto('/app/comecar/nao-existe');
