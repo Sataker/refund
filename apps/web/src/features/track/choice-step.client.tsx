@@ -1,6 +1,6 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Check, LoaderCircle } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { type KeyboardEvent, useEffect, useRef, useState, useTransition } from 'react';
@@ -119,7 +119,11 @@ export function ChoiceStep({ name, options, selected, save, footnote }: ChoiceSt
                   checked ? 'border-background' : 'border-border',
                 )}
               >
-                {checked ? <Check className="size-3.5" strokeWidth={2.5} /> : null}
+                {checked && pending ? (
+                  <LoaderCircle className="size-3.5 animate-spin" strokeWidth={2.5} />
+                ) : checked ? (
+                  <Check className="size-3.5" strokeWidth={2.5} />
+                ) : null}
               </span>
             </button>
           );
