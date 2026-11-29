@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, LoaderCircle } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -61,7 +61,11 @@ export function AdvanceButton({
         )}
       >
         {label}
-        {arrow ? <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" /> : null}
+        {pending ? (
+          <LoaderCircle className="size-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
+        ) : arrow ? (
+          <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+        ) : null}
       </Button>
       <p aria-live="polite" className="type-small min-h-5 text-risk">
         {error}
