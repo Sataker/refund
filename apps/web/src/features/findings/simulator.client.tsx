@@ -81,24 +81,35 @@ export default function Simulator({
   // gives the same answer for these Facts, so each step runs the engine once. A worker warms every step off the main
   // thread after mount (ARCHITECTURE §11.1), so a move usually only renders; a step not back yet runs here on the spot.
   const cache = useRef<PointCache | null>(null);
+  // Exposed as `data-warm` on the slider: 'ready' once every step is back, 'off' when there is no worker.
+  const [warm, setWarm] = useState<'pending' | 'ready' | 'off'>('pending');
   useEffect(() => {
-    if (defaultIndex < 0 || typeof Worker === 'undefined') return;
+    if (defaultIndex < 0) return;
+    if (typeof Worker === 'undefined') {
+      setWarm('off');
+      return;
+    }
     let worker: Worker;
     try {
       worker = new Worker(new URL('./simulator.worker.ts', import.meta.url), { type: 'module' });
     } catch {
+      setWarm('off');
       return;
     }
+    setWarm('pending');
+    const expected = warmOrder(defaultIndex, MARGIN_STEPS.length).length;
     worker.addEventListener('message', (event: MessageEvent<WarmReply>) => {
       if (cache.current?.facts !== facts) cache.current = { facts, points: new Map() };
       if (!cache.current.points.has(event.data.index)) {
         cache.current.points.set(event.data.index, event.data.result);
       }
+      if (cache.current.points.size >= expected) setWarm('ready');
     });
     // A worker that fails only loses the warm-up: every move still runs the engine here.
     worker.addEventListener('error', (event) => {
       event.preventDefault();
       worker.terminate();
+      setWarm('off');
     });
     const request: WarmRequest = {
       facts,
@@ -176,6 +187,7 @@ export default function Simulator({
               onChange={(e) => move(Number(e.target.value))}
               aria-valuetext={`folga de ${formatMarginPp(margin)}, pró-labore de ${formatBRL(point.target)} por mês`}
               data-testid="sim/slider"
+              data-warm={warm}
               className="h-7 w-full cursor-pointer accent-[var(--accent-c)]"
             />
             <p className="type-small text-muted-foreground" data-testid="sim/help">
